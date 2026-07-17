@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Quiz ENEM - Todas as Matérias</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0f3460;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .area-badge {
+            display: inline-block;
+            background: #0f3460;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #0f3460;
+            transition: all 0.3s;
+        }
+
+        .question.correct {
+            border-left-color: #28a745;
+            background: #e8f5e9;
+        }
+
+        .question.wrong {
+            border-left-color: #dc3545;
+            background: #fbe9e7;
+        }
+
+        .question-text {
+            font-size: 1.05em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1a1a2e;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.98em;
+        }
+
+        .option:hover {
+            border-color: #0f3460;
+            background: #f0f4ff;
+        }
+
+        .option.selected-correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.selected-wrong {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .option.show-correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option input[type="radio"] {
+            accent-color: #0f3460;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option label {
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.wrong {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .btn-area {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #0f3460;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a4a7a;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: scale(1.02);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: scale(1.02);
+        }
+
+        .result-area {
+            text-align: center;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #e8f0fe, #f0f4ff);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-area.show {
+            display: block;
+        }
+
+        .result-area h2 {
+            font-size: 2em;
+            color: #0f3460;
+        }
+
+        .result-area .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #0f3460;
+        }
+
+        .result-area .message {
+            font-size: 1.2em;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .progress {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #0f3460, #4a90d9);
+            border-radius: 10px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+
+        .q-counter {
+            text-align: right;
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .question {
+                padding: 15px;
+            }
+
+            .option {
+                font-size: 0.9em;
+                padding: 8px 12px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 0.9em;
+                width: 100%;
+            }
+
+            .btn-area {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧠 Simulado ENEM</h1>
+    <p class="subtitle">📚 Todas as áreas • 10 questões</p>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="btn-area">
+        <button class="btn btn-primary" id="submitBtn">✅ Corrigir Quiz</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 Refazer</button>
+    </div>
+
+    <div class="result-area" id="resultArea">
+        <h2>🏆 Resultado</h2>
+        <div class="score" id="scoreDisplay">0/10</div>
+        <div class="message" id="messageDisplay"></div>
+        <br>
+        <button class="btn btn-success" id="retryBtn">🔄 Tentar Novamente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [{
+        id: 1,
+        area: 'Ciências Humanas',
+        question: 'A globalização, intensificada a partir da década de 1990, promoveu uma profunda reestruturação do espaço geográfico mundial. Esse processo, liderado por grandes corporações transnacionais, gerou:',
+        options: [
+            'A) Homogeneização cultural completa, com o fim das tradições locais.',
+            'B) Formação de blocos econômicos regionais, como UE e Mercosul.',
+            'C) Fim das desigualdades sociais entre países desenvolvidos e subdesenvolvidos.',
+            'D) Isolamento econômico da África e da América Latina.',
+            'E) Extinção dos Estados nacionais, substituídos por um governo mundial único.'
+        ],
+        correct: 1
+    }, {
+        id: 2,
+        area: 'Ciências Humanas',
+        question: 'O conceito de "indústria cultural", desenvolvido por Adorno e Horkheimer, refere-se à:',
+        options: [
+            'A) Produção de bens culturais em massa, padronizados, que conformam os indivíduos ao sistema.',
+            'B) Fábricas de equipamentos eletrônicos que impulsionaram a cultura de massa.',
+            'C) Criação de museus e teatros públicos financiados pelo Estado.',
+            'D) Produção artesanal de objetos típicos de uma região.',
+            'E) Movimento cultural que incentiva a participação ativa do espectador.'
+        ],
+        correct: 0
+    }, {
+        id: 3,
+        area: 'Ciências da Natureza',
+        question: 'A fermentação é um processo realizado por alguns microrganismos para obter energia na ausência de oxigênio. Durante a fabricação de pão, a produção de gás carbônico pela fermentação é fundamental, pois:',
+        options: [
+            'A) Promove a ação de enzimas que amolecem a massa.',
+            'B) Atua como conservante natural, aumentando a durabilidade do pão.',
+            'C) É responsável por fazer a massa crescer, devido à formação de bolhas de gás.',
+            'D) Reage com o glúten, deixando a massa mais elástica.',
+            'E) Fornece o sabor característico de pão caseiro.'
+        ],
+        correct: 2
+    }, {
+        id: 4,
+        area: 'Ciências da Natureza',
+        question: 'O efeito estufa é um fenômeno natural essencial para a manutenção da vida na Terra. No entanto, a intensificação desse efeito, causada pela queima de combustíveis fósseis, tem provocado o aquecimento global. O principal gás de efeito estufa (GEE) emitido por essa atividade é o:',
+        options: [
+            'A) Metano (CH₄)',
+            'B) Óxido nitroso (N₂O)',
+            'C) Dióxido de carbono (CO₂)',
+            'D) Clorofluorcarboneto (CFC)',
+            'E) Ozônio (O₃)'
+        ],
+        correct: 2
+    }, {
+        id: 5,
+        area: 'Ciências da Natureza',
+        question: 'Um estudante observa um carro de corrida em uma pista circular. Ele nota que, mesmo com a velocidade constante, a direção do movimento do carro está sempre mudando. Isso ocorre devido à:',
+        options: [
+            'A) Força de atrito, que atua contra o movimento do carro.',
+            'B) Força centrípeta, que é direcionada para o centro da curva e altera a direção da velocidade.',
+            'C) Inércia, que mantém o carro em movimento retilíneo uniforme.',
+            'D) Força centrífuga, que joga o carro para fora da curva.',
+            'E) Força peso, que atua na direção vertical.'
+        ],
+        correct: 1
+    }, {
+        id: 6,
+        area: 'Linguagens',
+        question: 'Leia o fragmento do poema "O Navio Negreiro", de Castro Alves: "Era um sonho dantesco... o tombadilho / Que das luzernas avermelha o brilho. / Em sangue a se banhar. / Tinir de ferros... estalar de açoite... / Legiões de homens negros como a noite, / Horrendos a dançar..." Com base na análise do trecho, é correto afirmar que o poema:',
+        options: [
+            'A) Exalta a valentia dos marinheiros portugueses durante a navegação.',
+            'B) Apresenta uma visão crítica e denunciadora das condições desumanas do tráfico negreiro.',
+            'C) Descreve uma festa cultural africana a bordo do navio.',
+            'D) Narra uma batalha naval entre brasileiros e portugueses.',
+            'E) Retrata a chegada dos imigrantes europeus ao Brasil.'
+        ],
+        correct: 1
+    }, {
+        id: 7,
+        area: 'Linguagens',
+        question: 'O Modernismo brasileiro, com a Semana de Arte Moderna de 1922, propôs uma ruptura com o academicismo e a valorização da cultura nacional. Uma característica central desse movimento é:',
+        options: [
+            'A) A busca pela perfeição formal e métrica dos sonetos camonianos.',
+            'B) A incorporação de elementos da cultura popular, das raízes indígenas e da linguagem coloquial brasileira.',
+            'C) A tradução literal de obras europeias para o português.',
+            'D) A produção de pinturas unicamente com temas religiosos.',
+            'E) O incentivo à cópia dos modelos artísticos franceses.'
+        ],
+        correct: 1
+    }, {
+        id: 8,
+        area: 'Matemática',
+        question: 'Um ciclista percorre 60 km em 2 horas. Se ele mantém uma velocidade constante de 30 km/h na primeira hora, qual deve ser a velocidade média na segunda hora para completar o percurso no tempo total?',
+        options: [
+            'A) 20 km/h',
+            'B) 25 km/h',
+            'C) 30 km/h',
+            'D) 35 km/h',
+            'E) 40 km/h'
+        ],
+        correct: 2
+    }, {
+        id: 9,
+        area: 'Matemática',
+        question: 'Em uma pesquisa de satisfação com 100 clientes de uma loja, as notas foram: 20 clientes deram nota 1, 30 clientes deram nota 2 e 50 clientes deram nota 3. A nota média da loja é:',
+        options: [
+            'A) 2,0',
+            'B) 2,3',
+            'C) 2,5',
+            'D) 2,7',
+            'E) 3,0'
+        ],
+        correct: 1
+    }, {
+        id: 10,
+        area: 'Matemática',
+        question: 'Um jardim retangular tem 12 metros de comprimento e 5 metros de largura. Uma pessoa caminha em linha reta de um canto ao canto oposto. Qual a distância percorrida?',
+        options: [
+            'A) 10 m',
+            'B) 12 m',
+            'C) 13 m',
+            'D) 15 m',
+            'E) 17 m'
+        ],
+        correct: 2
+    }];
+
+    let userAnswers = new Array(questions.length).fill(null);
+    let quizSubmitted = false;
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+
+        questions.forEach((q, index) => {
+            const div = document.createElement('div');
+            div.className = 'question';
+            div.id = `question-${index}`;
+
+            const areaBadge = document.createElement('span');
+            areaBadge.className = 'area-badge';
+            areaBadge.textContent = q.area;
+            div.appendChild(areaBadge);
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.textContent = `Questão ${index + 1}: ${q.question}`;
+            div.appendChild(qText);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+
+            q.options.forEach((opt, optIndex) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q${index}`;
+                radio.value = optIndex;
+                radio.disabled = quizSubmitted;
+                radio.addEventListener('change', () => {
+                    userAnswers[index] = optIndex;
+                });
+
+                const label = document.createElement('label');
+                label.textContent = opt;
+
+                optionDiv.appendChild(radio);
+                optionDiv.appendChild(label);
+                optionsDiv.appendChild(optionDiv);
+            });
+
+            div.appendChild(optionsDiv);
+
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            feedback.id = `feedback-${index}`;
+            div.appendChild(feedback);
+
+            container.appendChild(div);
+        });
+    }
+
+    function submitQuiz() {
+        if (quizSubmitted) return;
+
+        let answered = 0;
+        userAnswers.forEach(a => { if (a !== null) answered++; });
+
+        if (answered < questions.length) {
+            alert(`⚠️ Você respondeu apenas ${answered} de ${questions.length} questões. Responda todas antes de corrigir!`);
+            return;
+        }
+
+        quizSubmitted = true;
+        let correct = 0;
+
+        questions.forEach((q, index) => {
+            const questionDiv = document.getElementById(`question-${index}`);
+            const options = questionDiv.querySelectorAll('.option');
+            const feedback = document.getElementById(`feedback-${index}`);
+            const userAnswer = userAnswers[index];
+            const isCorrect = userAnswer === q.correct;
+
+            if (isCorrect) correct++;
+
+            // Desabilita os radios
+            options.forEach((opt, optIndex) => {
+                const radio = opt.querySelector('input[type="radio"]');
+                radio.disabled = true;
+
+                if (optIndex === q.correct) {
+                    opt.classList.add('show-correct');
+                }
+
+                if (optIndex === userAnswer && isCorrect) {
+                    opt.classList.add('selected-correct');
+                } else if (optIndex === userAnswer && !isCorrect) {
+                    opt.classList.add('selected-wrong');
+                }
+            });
+
+            questionDiv.classList.add(isCorrect ? 'correct' : 'wrong');
+
+            feedback.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+            feedback.innerHTML = isCorrect ?
+                '✅ <strong>Correto!</strong> Parabéns, você acertou!' :
+                `❌ <strong>Errado!</strong> A resposta correta é: <strong>${String.fromCharCode(65 + q.correct)}) ${q.options[q.correct]}</strong>`;
+        });
+
+        // Mostra resultado
+        const resultArea = document.getElementById('resultArea');
+        resultArea.classList.add('show');
+
+        document.getElementById('scoreDisplay').textContent = `${correct}/${questions.length}`;
+
+        const messages = [
+            { min: 9, text: '🏆 Excelente! Você está muito bem preparado para o ENEM!' },
+            { min: 7, text: '📚 Bom! Continue revisando e praticando.' },
+            { min: 5, text: '⏳ Regular. Identifique os temas com mais dificuldade.' },
+            { min: 0, text: '🔄 Precisa de mais estudo. Reforce a base teórica.' }
+        ];
+
+        let msg = messages.find(m => correct >= m.min);
+        document.getElementById('messageDisplay').textContent = msg ? msg.text : messages[3].text;
+
+        // Progresso
+        document.getElementById('progressBar').style.width = '100%';
+
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').style.opacity = '0.5';
+    }
+
+    function resetQuiz() {
+        quizSubmitted = false;
+        userAnswers = new Array(questions.length).fill(null);
+
+        document.getElementById('resultArea').classList.remove('show');
+        document.getElementById('progressBar').style.width = '0%';
+
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').style.opacity = '1';
+
+        renderQuestions();
+    }
+
+    // Atualiza barra de progresso conforme responde
+    document.addEventListener('change', () => {
+        if (!quizSubmitted) {
+            let answered = 0;
+            userAnswers.forEach(a => { if (a !== null) answered++; });
+            const progress = (answered / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+    });
+
+    // Eventos
+    document.getElementById('submitBtn').addEventListener('click', submitQuiz);
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+    document.getElementById('retryBtn').addEventListener('click', resetQuiz);
+
+    // Inicializa
+    renderQuestions();
+</script>
+
+</body>
+</html>
