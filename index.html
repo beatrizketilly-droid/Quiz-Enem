@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎯 Quiz ENEM - Todas as Matérias</title>
+    <title>🎯 Quiz ENEM - Aprendizagem Interativa</title>
     <style>
         * {
             margin: 0;
@@ -13,105 +13,172 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            padding: 30px 20px;
+            align-items: center;
+            padding: 20px;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 850px;
             width: 100%;
             background: white;
-            border-radius: 25px;
+            border-radius: 30px;
             padding: 40px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            position: relative;
+            min-height: 500px;
         }
 
-        h1 {
-            text-align: center;
-            color: #0f3460;
-            font-size: 2.2em;
-            margin-bottom: 5px;
+        /* Cabeçalho */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 1.1em;
+        .header h1 {
+            color: #0f0c29;
+            font-size: 1.6em;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            background: #f0f0f5;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .stats span {
+            color: #302b63;
+        }
+
+        .stats .acertos {
+            color: #28a745;
+        }
+
+        .stats .erros {
+            color: #dc3545;
+        }
+
+        /* Barra de progresso */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #17a2b8);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* Área da pergunta */
+        .question-area {
+            margin-bottom: 25px;
         }
 
         .area-badge {
             display: inline-block;
-            background: #0f3460;
+            background: #302b63;
             color: white;
-            padding: 5px 15px;
+            padding: 4px 16px;
             border-radius: 20px;
-            font-size: 0.8em;
+            font-size: 0.75em;
             font-weight: bold;
             margin-bottom: 10px;
+            letter-spacing: 0.5px;
         }
 
-        .question {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 20px 25px;
-            margin-bottom: 25px;
-            border-left: 5px solid #0f3460;
-            transition: all 0.3s;
-        }
-
-        .question.correct {
-            border-left-color: #28a745;
-            background: #e8f5e9;
-        }
-
-        .question.wrong {
-            border-left-color: #dc3545;
-            background: #fbe9e7;
+        .question-number {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 5px;
         }
 
         .question-text {
-            font-size: 1.05em;
+            font-size: 1.15em;
             font-weight: 600;
-            margin-bottom: 12px;
             color: #1a1a2e;
+            line-height: 1.5;
+            margin-bottom: 18px;
         }
 
+        /* Opções */
         .options {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
 
         .option {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 15px;
-            background: white;
-            border-radius: 10px;
+            gap: 14px;
+            padding: 14px 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
             border: 2px solid #e0e0e0;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s;
             font-size: 0.98em;
         }
 
-        .option:hover {
-            border-color: #0f3460;
-            background: #f0f4ff;
+        .option:hover:not(.disabled) {
+            border-color: #302b63;
+            background: #f0f0ff;
+            transform: scale(1.01);
         }
 
-        .option.selected-correct {
+        .option .letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #302b63;
+            flex-shrink: 0;
+        }
+
+        .option.correct-answer {
             border-color: #28a745;
             background: #d4edda;
         }
 
-        .option.selected-wrong {
+        .option.correct-answer .letter {
+            background: #28a745;
+            color: white;
+        }
+
+        .option.wrong-answer {
             border-color: #dc3545;
             background: #f8d7da;
+        }
+
+        .option.wrong-answer .letter {
+            background: #dc3545;
+            color: white;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
         }
 
         .option.show-correct {
@@ -119,48 +186,71 @@
             background: #d4edda;
         }
 
-        .option input[type="radio"] {
-            accent-color: #0f3460;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            flex-shrink: 0;
+        .option.show-correct .letter {
+            background: #28a745;
+            color: white;
         }
 
-        .option label {
-            cursor: pointer;
-            width: 100%;
-        }
-
-        .feedback {
-            margin-top: 12px;
-            padding: 12px 15px;
-            border-radius: 10px;
+        /* Feedback */
+        .feedback-area {
+            margin-top: 20px;
+            padding: 20px 25px;
+            border-radius: 15px;
             display: none;
-            font-weight: 500;
+            animation: fadeIn 0.5s ease;
         }
 
-        .feedback.show {
+        .feedback-area.show {
             display: block;
         }
 
-        .feedback.correct {
-            background: #d4edda;
+        .feedback-area.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+        }
+
+        .feedback-area.wrong {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+        }
+
+        .feedback-area .emoji-big {
+            font-size: 3.5em;
+            text-align: center;
+            display: block;
+        }
+
+        .feedback-area h3 {
+            margin: 10px 0 5px 0;
+            font-size: 1.3em;
+        }
+
+        .feedback-area .explanation {
+            margin-top: 10px;
+            line-height: 1.6;
+            font-size: 0.98em;
+        }
+
+        .feedback-area .explanation strong {
+            color: #302b63;
+        }
+
+        .feedback-area .explanation .correct-text {
             color: #155724;
-            border: 1px solid #c3e6cb;
+            font-weight: 600;
         }
 
-        .feedback.wrong {
-            background: #f8d7da;
+        .feedback-area .explanation .wrong-text {
             color: #721c24;
-            border: 1px solid #f5c6cb;
+            font-weight: 600;
         }
 
+        /* Botões */
         .btn-area {
             display: flex;
             justify-content: center;
             gap: 15px;
-            margin-top: 30px;
+            margin-top: 25px;
             flex-wrap: wrap;
         }
 
@@ -168,31 +258,21 @@
             padding: 14px 40px;
             border: none;
             border-radius: 50px;
-            font-size: 1.1em;
+            font-size: 1em;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
         }
 
         .btn-primary {
-            background: #0f3460;
+            background: #302b63;
             color: white;
         }
 
         .btn-primary:hover {
-            background: #1a4a7a;
-            transform: scale(1.02);
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background: #5a6268;
+            background: #4a3f8a;
             transform: scale(1.02);
         }
 
@@ -206,396 +286,456 @@
             transform: scale(1.02);
         }
 
-        .result-area {
-            text-align: center;
-            margin-top: 30px;
-            padding: 25px;
-            background: linear-gradient(135deg, #e8f0fe, #f0f4ff);
-            border-radius: 15px;
-            display: none;
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
         }
 
-        .result-area.show {
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: scale(1.02);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #1a1a2e;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Resultado final */
+        .final-result {
+            text-align: center;
+            padding: 30px;
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .final-result.show {
             display: block;
         }
 
-        .result-area h2 {
-            font-size: 2em;
-            color: #0f3460;
+        .final-result .big-emoji {
+            font-size: 4em;
         }
 
-        .result-area .score {
+        .final-result h2 {
+            font-size: 2em;
+            color: #0f0c29;
+            margin: 15px 0;
+        }
+
+        .final-result .score-final {
             font-size: 3em;
             font-weight: bold;
-            color: #0f3460;
+            color: #302b63;
         }
 
-        .result-area .message {
+        .final-result .classification {
             font-size: 1.2em;
             margin-top: 10px;
-            font-weight: 500;
+            padding: 15px;
+            border-radius: 15px;
+            background: #f0f0f5;
         }
 
-        .progress {
-            background: #e9ecef;
-            border-radius: 10px;
-            height: 10px;
-            margin-bottom: 25px;
-            overflow: hidden;
+        /* Animações */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #0f3460, #4a90d9);
-            border-radius: 10px;
-            transition: width 0.5s;
-            width: 0%;
+        @keyframes pop {
+            0% {
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
         }
 
-        .q-counter {
-            text-align: right;
-            font-size: 0.9em;
-            color: #888;
-            margin-bottom: 10px;
+        .pop {
+            animation: pop 0.5s ease;
         }
 
+        /* Responsivo */
         @media (max-width: 600px) {
             .container {
                 padding: 20px;
             }
 
-            h1 {
-                font-size: 1.6em;
+            .header h1 {
+                font-size: 1.2em;
             }
 
-            .question {
-                padding: 15px;
+            .stats {
+                font-size: 0.85em;
+                padding: 8px 14px;
+            }
+
+            .question-text {
+                font-size: 1em;
             }
 
             .option {
+                padding: 12px 15px;
                 font-size: 0.9em;
-                padding: 8px 12px;
             }
 
             .btn {
                 padding: 12px 25px;
-                font-size: 0.9em;
+                font-size: 0.85em;
                 width: 100%;
             }
 
             .btn-area {
                 flex-direction: column;
             }
+
+            .feedback-area {
+                padding: 15px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>🧠 Simulado ENEM</h1>
-    <p class="subtitle">📚 Todas as áreas • 10 questões</p>
-
-    <div class="progress">
-        <div class="progress-bar" id="progressBar"></div>
+<div class="container" id="app">
+    <!-- Cabeçalho -->
+    <div class="header">
+        <h1>🧠 Quiz ENEM</h1>
+        <div class="stats">
+            <span>✅ <span class="acertos" id="acertosDisplay">0</span></span>
+            <span>❌ <span class="erros" id="errosDisplay">0</span></span>
+            <span>📝 <span id="totalDisplay">0</span></span>
+        </div>
     </div>
 
-    <div id="questionsContainer"></div>
-
-    <div class="btn-area">
-        <button class="btn btn-primary" id="submitBtn">✅ Corrigir Quiz</button>
-        <button class="btn btn-secondary" id="resetBtn">🔄 Refazer</button>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
     </div>
 
-    <div class="result-area" id="resultArea">
-        <h2>🏆 Resultado</h2>
-        <div class="score" id="scoreDisplay">0/10</div>
-        <div class="message" id="messageDisplay"></div>
+    <!-- Área da pergunta -->
+    <div id="questionArea">
+        <div class="question-area">
+            <span class="area-badge" id="areaBadge">Carregando...</span>
+            <div class="question-number" id="questionNumber">Questão 1</div>
+            <div class="question-text" id="questionText">Carregando pergunta...</div>
+        </div>
+
+        <div class="options" id="optionsContainer"></div>
+
+        <div class="feedback-area" id="feedbackArea">
+            <span class="emoji-big" id="feedbackEmoji">😊</span>
+            <h3 id="feedbackTitle">Correto!</h3>
+            <div class="explanation" id="feedbackExplanation"></div>
+        </div>
+
+        <div class="btn-area">
+            <button class="btn btn-primary" id="nextBtn" disabled>▶️ Próxima Pergunta</button>
+            <button class="btn btn-secondary" id="resetBtn">🔄 Reiniciar</button>
+        </div>
+    </div>
+
+    <!-- Resultado Final -->
+    <div class="final-result" id="finalResult">
+        <div class="big-emoji" id="finalEmoji">🏆</div>
+        <h2 id="finalTitle">Quiz Concluído!</h2>
+        <div class="score-final" id="finalScore">10/10</div>
+        <div class="classification" id="finalClassification">Excelente! Você é um gênio!</div>
         <br>
-        <button class="btn btn-success" id="retryBtn">🔄 Tentar Novamente</button>
+        <button class="btn btn-success" id="playAgainBtn">🔄 Jogar Novamente</button>
     </div>
 </div>
 
 <script>
-    const questions = [{
-        id: 1,
-        area: 'Ciências Humanas',
-        question: 'A globalização, intensificada a partir da década de 1990, promoveu uma profunda reestruturação do espaço geográfico mundial. Esse processo, liderado por grandes corporações transnacionais, gerou:',
-        options: [
-            'A) Homogeneização cultural completa, com o fim das tradições locais.',
-            'B) Formação de blocos econômicos regionais, como UE e Mercosul.',
-            'C) Fim das desigualdades sociais entre países desenvolvidos e subdesenvolvidos.',
-            'D) Isolamento econômico da África e da América Latina.',
-            'E) Extinção dos Estados nacionais, substituídos por um governo mundial único.'
-        ],
-        correct: 1
-    }, {
-        id: 2,
-        area: 'Ciências Humanas',
-        question: 'O conceito de "indústria cultural", desenvolvido por Adorno e Horkheimer, refere-se à:',
-        options: [
-            'A) Produção de bens culturais em massa, padronizados, que conformam os indivíduos ao sistema.',
-            'B) Fábricas de equipamentos eletrônicos que impulsionaram a cultura de massa.',
-            'C) Criação de museus e teatros públicos financiados pelo Estado.',
-            'D) Produção artesanal de objetos típicos de uma região.',
-            'E) Movimento cultural que incentiva a participação ativa do espectador.'
-        ],
-        correct: 0
-    }, {
-        id: 3,
-        area: 'Ciências da Natureza',
-        question: 'A fermentação é um processo realizado por alguns microrganismos para obter energia na ausência de oxigênio. Durante a fabricação de pão, a produção de gás carbônico pela fermentação é fundamental, pois:',
-        options: [
-            'A) Promove a ação de enzimas que amolecem a massa.',
-            'B) Atua como conservante natural, aumentando a durabilidade do pão.',
-            'C) É responsável por fazer a massa crescer, devido à formação de bolhas de gás.',
-            'D) Reage com o glúten, deixando a massa mais elástica.',
-            'E) Fornece o sabor característico de pão caseiro.'
-        ],
-        correct: 2
-    }, {
-        id: 4,
-        area: 'Ciências da Natureza',
-        question: 'O efeito estufa é um fenômeno natural essencial para a manutenção da vida na Terra. No entanto, a intensificação desse efeito, causada pela queima de combustíveis fósseis, tem provocado o aquecimento global. O principal gás de efeito estufa (GEE) emitido por essa atividade é o:',
-        options: [
-            'A) Metano (CH₄)',
-            'B) Óxido nitroso (N₂O)',
-            'C) Dióxido de carbono (CO₂)',
-            'D) Clorofluorcarboneto (CFC)',
-            'E) Ozônio (O₃)'
-        ],
-        correct: 2
-    }, {
-        id: 5,
-        area: 'Ciências da Natureza',
-        question: 'Um estudante observa um carro de corrida em uma pista circular. Ele nota que, mesmo com a velocidade constante, a direção do movimento do carro está sempre mudando. Isso ocorre devido à:',
-        options: [
-            'A) Força de atrito, que atua contra o movimento do carro.',
-            'B) Força centrípeta, que é direcionada para o centro da curva e altera a direção da velocidade.',
-            'C) Inércia, que mantém o carro em movimento retilíneo uniforme.',
-            'D) Força centrífuga, que joga o carro para fora da curva.',
-            'E) Força peso, que atua na direção vertical.'
-        ],
-        correct: 1
-    }, {
-        id: 6,
-        area: 'Linguagens',
-        question: 'Leia o fragmento do poema "O Navio Negreiro", de Castro Alves: "Era um sonho dantesco... o tombadilho / Que das luzernas avermelha o brilho. / Em sangue a se banhar. / Tinir de ferros... estalar de açoite... / Legiões de homens negros como a noite, / Horrendos a dançar..." Com base na análise do trecho, é correto afirmar que o poema:',
-        options: [
-            'A) Exalta a valentia dos marinheiros portugueses durante a navegação.',
-            'B) Apresenta uma visão crítica e denunciadora das condições desumanas do tráfico negreiro.',
-            'C) Descreve uma festa cultural africana a bordo do navio.',
-            'D) Narra uma batalha naval entre brasileiros e portugueses.',
-            'E) Retrata a chegada dos imigrantes europeus ao Brasil.'
-        ],
-        correct: 1
-    }, {
-        id: 7,
-        area: 'Linguagens',
-        question: 'O Modernismo brasileiro, com a Semana de Arte Moderna de 1922, propôs uma ruptura com o academicismo e a valorização da cultura nacional. Uma característica central desse movimento é:',
-        options: [
-            'A) A busca pela perfeição formal e métrica dos sonetos camonianos.',
-            'B) A incorporação de elementos da cultura popular, das raízes indígenas e da linguagem coloquial brasileira.',
-            'C) A tradução literal de obras europeias para o português.',
-            'D) A produção de pinturas unicamente com temas religiosos.',
-            'E) O incentivo à cópia dos modelos artísticos franceses.'
-        ],
-        correct: 1
-    }, {
-        id: 8,
-        area: 'Matemática',
-        question: 'Um ciclista percorre 60 km em 2 horas. Se ele mantém uma velocidade constante de 30 km/h na primeira hora, qual deve ser a velocidade média na segunda hora para completar o percurso no tempo total?',
-        options: [
-            'A) 20 km/h',
-            'B) 25 km/h',
-            'C) 30 km/h',
-            'D) 35 km/h',
-            'E) 40 km/h'
-        ],
-        correct: 2
-    }, {
-        id: 9,
-        area: 'Matemática',
-        question: 'Em uma pesquisa de satisfação com 100 clientes de uma loja, as notas foram: 20 clientes deram nota 1, 30 clientes deram nota 2 e 50 clientes deram nota 3. A nota média da loja é:',
-        options: [
-            'A) 2,0',
-            'B) 2,3',
-            'C) 2,5',
-            'D) 2,7',
-            'E) 3,0'
-        ],
-        correct: 1
-    }, {
-        id: 10,
-        area: 'Matemática',
-        question: 'Um jardim retangular tem 12 metros de comprimento e 5 metros de largura. Uma pessoa caminha em linha reta de um canto ao canto oposto. Qual a distância percorrida?',
-        options: [
-            'A) 10 m',
-            'B) 12 m',
-            'C) 13 m',
-            'D) 15 m',
-            'E) 17 m'
-        ],
-        correct: 2
-    }];
+    // ============================================================
+    // BANCO DE QUESTÕES - 40 PERGUNTAS (TODAS AS ÁREAS DO ENEM)
+    // ============================================================
+    const allQuestions = [
+        // ===== CIÊNCIAS HUMANAS (10) =====
+        {
+            area: 'Ciências Humanas',
+            question: 'A globalização, intensificada a partir da década de 1990, promoveu uma profunda reestruturação do espaço geográfico mundial. Esse processo, liderado por grandes corporações transnacionais, gerou:',
+            options: [
+                'Homogeneização cultural completa, com o fim das tradições locais.',
+                'Formação de blocos econônicos regionais, como UE e Mercosul.',
+                'Fim das desigualdades sociais entre países desenvolvidos e subdesenvolvidos.',
+                'Isolamento econômico da África e da América Latina.',
+                'Extinção dos Estados nacionais, substituídos por um governo mundial único.'
+            ],
+            correct: 1,
+            explanation: 'A globalização NÃO homogeneizou completamente as culturas (A), NÃO acabou com as desigualdades (C), NÃO isolou África/América Latina (D) e NÃO extinguiu os Estados (E). O que realmente ocorreu foi a formação de blocos econômicos regionais para fortalecer a integração comercial entre países próximos, como a União Europeia e o Mercosul. 🌍'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'O conceito de "indústria cultural", desenvolvido por Theodor Adorno e Max Horkheimer, refere-se à:',
+            options: [
+                'Produção de bens culturais em massa, com características padronizadas, que visam ao entretenimento e à conformação dos indivíduos ao sistema social vigente.',
+                'Fábricas de equipamentos eletrônicos, como televisores e rádios, que impulsionaram a cultura de massa no século XX.',
+                'Criação de museus e teatros públicos financiados pelo Estado para promover a cultura erudita.',
+                'Produção artesanal de objetos típicos de uma região, como forma de resistência à globalização.',
+                'Movimento cultural que incentiva a participação ativa do espectador na criação da obra de arte.'
+            ],
+            correct: 0,
+            explanation: 'A "indústria cultural" NÃO se refere a fábricas de eletrônicos (B), NÃO é sobre museus estatais (C), NÃO é produção artesanal (D) e NÃO é participação do espectador (E). O conceito, criado pelos filósofos da Escola de Frankfurt, descreve a produção em massa de bens culturais padronizados que servem para entreter e conformar as pessoas ao sistema capitalista. 🎭'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'O Iluminismo foi um movimento intelectual que defendia a razão como principal guia para a humanidade. Qual das alternativas abaixo representa um valor central do Iluminismo?',
+            options: [
+                'A defesa do absolutismo monárquico como forma ideal de governo.',
+                'A crença na liberdade individual e nos direitos naturais do homem.',
+                'A valorização da tradição religiosa como única fonte de conhecimento.',
+                'A defesa da sociedade estamental e dos privilégios hereditários.',
+                'A rejeição total da ciência e do método experimental.'
+            ],
+            correct: 1,
+            explanation: 'O Iluminismo NÃO defendia o absolutismo (A), NÃO valorizava a tradição religiosa como única fonte (C), NÃO defendia a sociedade estamental (D) e NÃO rejeitava a ciência (E). O movimento iluminista pregava a liberdade individual, os direitos naturais (vida, liberdade, propriedade) e a razão como caminho para o progresso. 💡'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'A Revolução Industrial, iniciada na Inglaterra no século XVIII, provocou profundas transformações sociais. Uma das principais consequências foi:',
+            options: [
+                'A eliminação completa das desigualdades sociais entre as classes.',
+                'O fortalecimento do trabalho artesanal e das corporações de ofício.',
+                'O êxodo rural e a formação de uma nova classe social: o proletariado.',
+                'A diminuição da produção de bens e o encolhimento do comércio.',
+                'O fim da exploração do trabalho infantil e feminino.'
+            ],
+            correct: 2,
+            explanation: 'A Revolução Industrial NÃO eliminou as desigualdades (A), NÃO fortaleceu o artesanato (B), NÃO diminuiu a produção (D) e NÃO acabou com a exploração infantil (E). O que aconteceu foi o êxodo rural (pessoas saindo do campo para as cidades) e a formação do proletariado, a classe dos trabalhadores assalariados das fábricas. 🏭'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'A Ditadura Militar no Brasil (1964-1985) foi marcada pela suspensão de direitos civis e políticos. Um dos atos institucionais mais repressivos foi o:',
+            options: [
+                'AI-1, que apenas convocou eleições diretas.',
+                'AI-2, que extinguiu os partidos políticos e instituiu o bipartidarismo.',
+                'AI-3, que concedeu anistia a todos os presos políticos.',
+                'AI-4, que permitiu a volta do pluripartidarismo.',
+                'AI-5, que apenas regulamentou o uso da televisão.'
+            ],
+            correct: 1,
+            explanation: 'O AI-1 NÃO convocou eleições diretas (A), o AI-3 NÃO concedeu anistia (C), o AI-4 NÃO permitiu o pluripartidarismo (D) e o AI-5 NÃO regulamentou TV (E). O AI-2, de 1965, foi um dos mais duros: extinguiu os partidos políticos existentes e criou o bipartidarismo (ARENA e MDB), além de estabelecer eleições indiretas para presidente. 📜'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'A "crise de 1929" foi uma grande depressão econômica que afetou o mundo capitalista. Sua causa principal foi:',
+            options: [
+                'A superprodução agrícola e industrial combinada com a especulação financeira descontrolada.',
+                'A falta de recursos naturais nos Estados Unidos.',
+                'O fim do comércio internacional após a Primeira Guerra Mundial.',
+                'A política de bem-estar social implementada por Roosevelt.',
+                'A descoberta do petróleo na Arábia Saudita.'
+            ],
+            correct: 0,
+            explanation: 'A crise NÃO foi causada por falta de recursos (B), NÃO foi pelo fim do comércio (C), NÃO foi pelo New Deal de Roosevelt (que veio DEPOIS) (D) e NÃO teve relação com petróleo na Arábia Saudita (E). A Crise de 1929 foi causada pela superprodução (mais produtos do que consumidores) e pela especulação financeira desenfreada na Bolsa de Valores de Nova York. 📉'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'A Democracia Ateniense, na Grécia Antiga, é considerada o berço da democracia ocidental. No entanto, ela era restrita a:',
+            options: [
+                'Todos os habitantes da cidade, incluindo mulheres e escravos.',
+                'Apenas os cidadãos homens, maiores de idade, filhos de pai e mãe atenienses.',
+                'Apenas os filósofos e pensadores da época.',
+                'Todos os estrangeiros que viviam em Atenas.',
+                'Apenas os ricos proprietários de terras.'
+            ],
+            correct: 1,
+            explanation: 'A democracia ateniense NÃO incluía todos os habitantes (A), NÃO era só para filósofos (C), NÃO incluía estrangeiros (D) e NÃO era só para ricos (E). A cidadania era restrita aos homens adultos, nascidos em Atenas, filhos de pai e mãe atenienses. Mulheres, escravos e estrangeiros (metecos) eram excluídos. 🏛️'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'O movimento ambientalista ganhou força a partir da década de 1970, impulsionado por conferências internacionais. Qual documento estabeleceu princípios para o desenvolvimento sustentável?',
+            options: [
+                'A Carta Magna (1215).',
+                'A Declaração de Independência dos EUA (1776).',
+                'A Carta da Terra (Rio 1992).',
+                'O Tratado de Versalhes (1919).',
+                'A Doutrina Monroe (1823).'
+            ],
+            correct: 2,
+            explanation: 'A Carta Magna (A) é de 1215 (direitos na Inglaterra), a Declaração de Independência (B) é de 1776 (EUA), o Tratado de Versalhes (D) é de 1919 (fim da 1ª Guerra) e a Doutrina Monroe (E) é de 1823 (política externa americana). A Carta da Terra, aprovada no Rio de Janeiro em 1992 (ECO-92), estabeleceu princípios para o desenvolvimento sustentável e a proteção ambiental. 🌱'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'O feudalismo, sistema econômico e social da Idade Média, era caracterizado por:',
+            options: [
+                'Uma economia centralizada no Estado com forte intervenção governamental.',
+                'Relações de suserania e vassalagem, com a terra como principal fonte de riqueza.',
+                'Uma sociedade igualitária sem distinção de classes.',
+                'O predomínio do comércio internacional e da moeda.',
+                'A total liberdade dos camponeses para se deslocarem entre os feudos.'
+            ],
+            correct: 1,
+            explanation: 'O feudalismo NÃO era centralizado no Estado (A), NÃO era igualitário (C), NÃO tinha comércio internacional predominante (D) e NÃO dava liberdade aos camponeses (E). O sistema feudal era baseado em relações de suserania (senhor) e vassalagem (servo), com a terra (feudo) como principal fonte de riqueza e poder. 🏰'
+        },
+        {
+            area: 'Ciências Humanas',
+            question: 'O Renascimento Cultural, que teve início na Itália no século XIV, valorizava:',
+            options: [
+                'A teologia como única forma de conhecimento válida.',
+                'O antropocentrismo, colocando o ser humano no centro das reflexões.',
+                'A cópia fiel dos modelos artísticos da Idade Média.',
+                'A rejeição total da ciência e da razão.',
+                'O fim da arte e da cultura como formas de expressão.'
+            ],
+            correct: 1,
+            explanation: 'O Renascimento NÃO valorizava apenas a teologia (A), NÃO copiava a Idade Média (C), NÃO rejeitava a ciência (D) e NÃO acabou com a arte (E). O movimento renascentista valorizava o antropocentrismo (ser humano como centro), o racionalismo, a ciência e a valorização da cultura clássica greco-romana. 🎨'
+        },
 
-    let userAnswers = new Array(questions.length).fill(null);
-    let quizSubmitted = false;
+        // ===== CIÊNCIAS DA NATUREZA (10) =====
+        {
+            area: 'Ciências da Natureza',
+            question: 'A fermentação é um processo realizado por alguns microrganismos para obter energia na ausência de oxigênio. Durante a fabricação de pão, a produção de gás carbônico pela fermentação é fundamental, pois:',
+            options: [
+                'Promove a ação de enzimas que amolecem a massa.',
+                'Atua como conservante natural, aumentando a durabilidade do pão.',
+                'É responsável por fazer a massa crescer, devido à formação de bolhas de gás.',
+                'Reage com o glúten, deixando a massa mais elástica.',
+                'Fornece o sabor característico de pão caseiro.'
+            ],
+            correct: 2,
+            explanation: 'O gás carbônico NÃO amolece a massa (A), NÃO é conservante (B), NÃO reage com glúten (D) e NÃO fornece sabor (E). Na fermentação do pão, as leveduras (fungos) consomem açúcares e produzem CO₂ (gás carbônico) e etanol. O CO₂ forma bolhas que fazem a massa crescer (ficar fofa). 🍞'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'O efeito estufa é um fenômeno natural essencial para a manutenção da vida na Terra. No entanto, a intensificação desse efeito, causada pela queima de combustíveis fósseis, tem provocado o aquecimento global. O principal gás de efeito estufa (GEE) emitido por essa atividade é o:',
+            options: [
+                'Metano (CH₄)',
+                'Óxido nitroso (N₂O)',
+                'Dióxido de carbono (CO₂)',
+                'Clorofluorcarboneto (CFC)',
+                'Ozônio (O₃)'
+            ],
+            correct: 2,
+            explanation: 'O metano (A) é emitido principalmente pela pecuária, o óxido nitroso (B) vem de fertilizantes, os CFCs (D) afetam a camada de ozônio e o ozônio (E) é um poluente secundário. O principal gás de efeito estufa emitido pela queima de combustíveis fósseis (petróleo, carvão, gás) é o dióxido de carbono (CO₂). 🌡️'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'Um estudante observa um carro de corrida em uma pista circular. Ele nota que, mesmo com a velocidade constante, a direção do movimento do carro está sempre mudando. Isso ocorre devido à:',
+            options: [
+                'Força de atrito, que atua contra o movimento do carro.',
+                'Força centrípeta, que é direcionada para o centro da curva e altera a direção da velocidade.',
+                'Inércia, que mantém o carro em movimento retilíneo uniforme.',
+                'Força centrífuga, que joga o carro para fora da curva.',
+                'Força peso, que atua na direção vertical.'
+            ],
+            correct: 1,
+            explanation: 'O atrito (A) atua contra o movimento, a inércia (C) manteria o movimento retilíneo, a força centrífuga (D) é uma força fictícia (sensação de ser jogado para fora) e a força peso (E) atua na vertical. O que muda a direção do carro é a força centrípeta, que aponta para o centro da curva e altera a direção da velocidade (vetor velocidade). 🏎️'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'A fotossíntese é um processo fundamental para a vida na Terra, realizado por plantas e algas. Durante esse processo, a planta:',
+            options: [
+                'Consome oxigênio e libera gás carbônico.',
+                'Consome gás carbônico e libera oxigênio, utilizando a luz solar como fonte de energia.',
+                'Consome nitrogênio e libera gás carbônico.',
+                'Realiza a respiração celular ao contrário, consumindo água.',
+                'Apenas armazena energia sem realizar nenhuma troca gasosa.'
+            ],
+            correct: 1,
+            explanation: 'A planta NÃO consome oxigênio (A), NÃO consome nitrogênio (C), NÃO é respiração ao contrário (D) e NÃO deixa de fazer trocas gasosas (E). Na fotossíntese, a planta consome gás carbônico (CO₂) e água (H₂O), usa a luz solar como energia e libera oxigênio (O₂) como subproduto. 🌿'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'A tabela periódica organiza os elementos químicos de acordo com suas propriedades. Os elementos do grupo 1 (metais alcalinos) são caracterizados por:',
+            options: [
+                'Serem gases nobres, com baixa reatividade.',
+                'Terem alta reatividade e formarem bases fortes quando reagem com água.',
+                'Serem todos sólidos à temperatura ambiente e não reagirem com nada.',
+                'Terem baixa condutividade elétrica.',
+                'Serem encontrados apenas em estado puro na natureza.'
+            ],
+            correct: 1,
+            explanation: 'Metais alcalinos NÃO são gases nobres (A), NÃO são todos não reativos (C), NÃO têm baixa condutividade (D) e NÃO são encontrados puros na natureza (E). Os metais alcalinos (Li, Na, K, etc.) são altamente reativos, reagem violentamente com água formando hidróxidos (bases fortes) e liberando hidrogênio. 🔬'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'A genética estuda a hereditariedade e a transmissão de características. Mendel, considerado o "pai da genética", realizou experimentos com ervilhas e descobriu que:',
+            options: [
+                'As características são transmitidas apenas pela mãe.',
+                'Existem fatores (genes) que se segregam e se combinam independentemente.',
+                'Todos os indivíduos de uma mesma espécie são geneticamente idênticos.',
+                'O ambiente não influencia em nada a expressão gênica.',
+                'A herança é sempre intermediária, sem dominância.'
+            ],
+            correct: 1,
+            explanation: 'As características NÃO são transmitidas apenas pela mãe (A), os indivíduos NÃO são geneticamente idênticos (C), o ambiente influencia SIM a expressão gênica (D) e a herança NÃO é sempre intermediária (E). Mendel descobriu que existem fatores (genes) que se segregam na formação dos gametas e se combinam de forma independente, seguindo leis de probabilidade. 🧬'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'A corrente elétrica é o movimento ordenado de cargas elétricas. Em um circuito elétrico simples, a unidade de medida da resistência elétrica é o:',
+            options: [
+                'Volt (V)',
+                'Ampère (A)',
+                'Ohm (Ω)',
+                'Watt (W)',
+                'Joule (J)'
+            ],
+            correct: 2,
+            explanation: 'O Volt (A) mede tensão/ddp, o Ampère (B) mede corrente elétrica, o Watt (D) mede potência e o Joule (E) mede energia. O Ohm (Ω) é a unidade de medida da resistência elétrica, que dificulta a passagem da corrente. ⚡'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'A seleção natural, proposta por Charles Darwin, é um dos mecanismos da evolução. Ela pode ser definida como:',
+            options: [
+                'A sobrevivência dos indivíduos mais fortes fisicamente.',
+                'A reprodução diferencial de indivíduos com características mais adaptadas ao ambiente.',
+                'A mutação aleatória que ocorre em todos os organismos.',
+                'A migração de indivíduos de uma população para outra.',
+                'A extinção de todas as espécies menos adaptadas.'
+            ],
+            correct: 1,
+            explanation: 'A seleção natural NÃO é apenas "sobrevivência do mais forte" no sentido físico (A), NÃO é mutação (C), NÃO é migração (D) e NÃO é extinção de todas (E). É a reprodução diferencial: indivíduos com características mais adaptadas ao ambiente têm maior chance de sobreviver e reproduzir, transmitindo essas características aos descendentes. 🐦'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'O pH é uma escala que mede a acidez ou basicidade de uma solução. Uma substância com pH = 3 é considerada:',
+            options: [
+                'Neutra',
+                'Fracamente ácida',
+                'Fortemente ácida',
+                'Fracamente básica',
+                'Fortemente básica'
+            ],
+            correct: 2,
+            explanation: 'pH 7 é neutro (A), pH entre 4 e 6 é fracamente ácido (B), pH entre 8 e 10 é fracamente básico (D) e pH acima de 11 é fortemente básico (E). Uma solução com pH = 3 é fortemente ácida, pois quanto menor o pH, maior a acidez. 🧪'
+        },
+        {
+            area: 'Ciências da Natureza',
+            question: 'A pressão atmosférica diminui com o aumento da altitude. Isso ocorre porque:',
+            options: [
+                'A temperatura aumenta com a altitude.',
+                'A quantidade de ar (moléculas) acima de um ponto é menor.',
+                'A gravidade é menor em grandes altitudes.',
+                'O oxigênio se torna mais pesado.',
+                'A rotação da Terra empurra o ar para cima.'
+            ],
+            correct: 1,
+            explanation: 'A pressão NÃO diminui pelo aumento da temperatura (A), a gravidade NÃO é menor nesse contexto (C), o oxigênio NÃO fica mais pesado (D) e a rotação NÃO empurra o ar para cima (E). A pressão atmosférica diminui com a altitude porque há menos ar (menos moléculas) acima do ponto considerado. Quanto mais alto, menos ar acima, menor a pressão. 🏔️'
+        },
 
-    function renderQuestions() {
-        const container = document.getElementById('questionsContainer');
-        container.innerHTML = '';
-
-        questions.forEach((q, index) => {
-            const div = document.createElement('div');
-            div.className = 'question';
-            div.id = `question-${index}`;
-
-            const areaBadge = document.createElement('span');
-            areaBadge.className = 'area-badge';
-            areaBadge.textContent = q.area;
-            div.appendChild(areaBadge);
-
-            const qText = document.createElement('div');
-            qText.className = 'question-text';
-            qText.textContent = `Questão ${index + 1}: ${q.question}`;
-            div.appendChild(qText);
-
-            const optionsDiv = document.createElement('div');
-            optionsDiv.className = 'options';
-
-            q.options.forEach((opt, optIndex) => {
-                const optionDiv = document.createElement('div');
-                optionDiv.className = 'option';
-
-                const radio = document.createElement('input');
-                radio.type = 'radio';
-                radio.name = `q${index}`;
-                radio.value = optIndex;
-                radio.disabled = quizSubmitted;
-                radio.addEventListener('change', () => {
-                    userAnswers[index] = optIndex;
-                });
-
-                const label = document.createElement('label');
-                label.textContent = opt;
-
-                optionDiv.appendChild(radio);
-                optionDiv.appendChild(label);
-                optionsDiv.appendChild(optionDiv);
-            });
-
-            div.appendChild(optionsDiv);
-
-            const feedback = document.createElement('div');
-            feedback.className = 'feedback';
-            feedback.id = `feedback-${index}`;
-            div.appendChild(feedback);
-
-            container.appendChild(div);
-        });
-    }
-
-    function submitQuiz() {
-        if (quizSubmitted) return;
-
-        let answered = 0;
-        userAnswers.forEach(a => { if (a !== null) answered++; });
-
-        if (answered < questions.length) {
-            alert(`⚠️ Você respondeu apenas ${answered} de ${questions.length} questões. Responda todas antes de corrigir!`);
-            return;
-        }
-
-        quizSubmitted = true;
-        let correct = 0;
-
-        questions.forEach((q, index) => {
-            const questionDiv = document.getElementById(`question-${index}`);
-            const options = questionDiv.querySelectorAll('.option');
-            const feedback = document.getElementById(`feedback-${index}`);
-            const userAnswer = userAnswers[index];
-            const isCorrect = userAnswer === q.correct;
-
-            if (isCorrect) correct++;
-
-            // Desabilita os radios
-            options.forEach((opt, optIndex) => {
-                const radio = opt.querySelector('input[type="radio"]');
-                radio.disabled = true;
-
-                if (optIndex === q.correct) {
-                    opt.classList.add('show-correct');
-                }
-
-                if (optIndex === userAnswer && isCorrect) {
-                    opt.classList.add('selected-correct');
-                } else if (optIndex === userAnswer && !isCorrect) {
-                    opt.classList.add('selected-wrong');
-                }
-            });
-
-            questionDiv.classList.add(isCorrect ? 'correct' : 'wrong');
-
-            feedback.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
-            feedback.innerHTML = isCorrect ?
-                '✅ <strong>Correto!</strong> Parabéns, você acertou!' :
-                `❌ <strong>Errado!</strong> A resposta correta é: <strong>${String.fromCharCode(65 + q.correct)}) ${q.options[q.correct]}</strong>`;
-        });
-
-        // Mostra resultado
-        const resultArea = document.getElementById('resultArea');
-        resultArea.classList.add('show');
-
-        document.getElementById('scoreDisplay').textContent = `${correct}/${questions.length}`;
-
-        const messages = [
-            { min: 9, text: '🏆 Excelente! Você está muito bem preparado para o ENEM!' },
-            { min: 7, text: '📚 Bom! Continue revisando e praticando.' },
-            { min: 5, text: '⏳ Regular. Identifique os temas com mais dificuldade.' },
-            { min: 0, text: '🔄 Precisa de mais estudo. Reforce a base teórica.' }
-        ];
-
-        let msg = messages.find(m => correct >= m.min);
-        document.getElementById('messageDisplay').textContent = msg ? msg.text : messages[3].text;
-
-        // Progresso
-        document.getElementById('progressBar').style.width = '100%';
-
-        document.getElementById('submitBtn').disabled = true;
-        document.getElementById('submitBtn').style.opacity = '0.5';
-    }
-
-    function resetQuiz() {
-        quizSubmitted = false;
-        userAnswers = new Array(questions.length).fill(null);
-
-        document.getElementById('resultArea').classList.remove('show');
-        document.getElementById('progressBar').style.width = '0%';
-
-        document.getElementById('submitBtn').disabled = false;
-        document.getElementById('submitBtn').style.opacity = '1';
-
-        renderQuestions();
-    }
-
-    // Atualiza barra de progresso conforme responde
-    document.addEventListener('change', () => {
-        if (!quizSubmitted) {
-            let answered = 0;
-            userAnswers.forEach(a => { if (a !== null) answered++; });
-            const progress = (answered / questions.length) * 100;
-            document.getElementById('progressBar').style.width = `${progress}%`;
-        }
-    });
-
-    // Eventos
-    document.getElementById('submitBtn').addEventListener('click', submitQuiz);
-    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
-    document.getElementById('retryBtn').addEventListener('click', resetQuiz);
-
-    // Inicializa
-    renderQuestions();
-</script>
-
-</body>
-</html>
+        // ===== LINGUAGENS E CÓDIGOS (10) =====
+        {
+            area: 'Linguagens',
+            question
